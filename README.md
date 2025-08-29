@@ -1,97 +1,173 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Live Agora Streaming App
 
-# Getting Started
+A React Native CLI application for real-time live streaming using Agora SDK and Socket.IO for chat functionality.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- 🔐 User authentication with JWT tokens
+- 📱 Live streaming with camera and microphone
+- 👥 Real-time chat during streams
+- 📺 Watch live streams as a viewer
+- 🎥 Go live as a broadcaster
+- 💬 Socket.IO powered real-time messaging
+- 📱 Cross-platform (iOS & Android)
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Prerequisites
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+- Node.js 16+ and npm/yarn
+- React Native CLI
+- Java JDK (for Android development)
+- Android Studio with emulator or physical device
+- Xcode + CocoaPods (for iOS development)
+- Agora account with APP_ID
 
-```sh
-# Using npm
-npm start
+## Installation
 
-# OR using Yarn
-yarn start
+1. **Clone and install dependencies:**
+   ```bash
+   cd mobile
+   npm install
+   ```
+
+2. **iOS setup (macOS only):**
+   ```bash
+   cd ios && pod install && cd ..
+   ```
+
+3. **Configure Agora:**
+   - Get your Agora APP_ID from [Agora Console](https://console.agora.io/)
+   - Update `src/config.ts` with your APP_ID and backend API URL
+
+## Configuration
+
+Update `src/config.ts` with your settings:
+
+```typescript
+export const API_URL = "https://your-backend-api.com"; // your backend URL
+export const AGORA_APP_ID = "YOUR_AGORA_APP_ID"; // from Agora Console
 ```
 
-## Step 2: Build and run your app
+## Backend Requirements
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+Your backend must implement these endpoints:
+
+- `POST /auth/login` - User authentication
+- `GET /streams?status=live` - List live streams
+- `POST /streams` - Create new stream
+- `POST /agora/token` - Generate Agora channel tokens
+- `GET /streams/{id}/chat` - Get chat history
+- Socket.IO server for real-time chat
+
+## Running the App
 
 ### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```bash
+npx react-native run-android
 ```
 
 ### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```bash
+npx react-native run-ios
 ```
 
-Then, and every time you update your native dependencies, run:
+## Project Structure
 
-```sh
-bundle exec pod install
+```
+src/
+├── api/           # API client and interceptors
+├── components/    # Reusable UI components
+├── hooks/         # Custom React hooks
+├── navigation/    # Navigation configuration
+├── screens/       # App screens
+│   ├── Auth/     # Authentication screens
+│   ├── HomeScreen.tsx      # Stream listing
+│   ├── WatchScreen.tsx     # Viewer mode
+│   └── GoLiveScreen.tsx    # Broadcaster mode
+├── utils/         # Utility functions
+└── config.ts      # App configuration
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## Key Components
 
-```sh
-# Using npm
-npm run ios
+### Authentication
+- JWT token storage with AsyncStorage
+- Automatic token injection in API requests
+- Login screen with email/password
 
-# OR using Yarn
-yarn ios
-```
+### Live Streaming
+- **GoLive Screen**: Start broadcasting with camera preview
+- **Watch Screen**: Join streams as a viewer
+- **Agora Integration**: Native video/audio streaming
+- **Permissions**: Camera and microphone access
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+### Real-time Chat
+- **ChatBox Component**: Overlay chat during streams
+- **Socket.IO Integration**: Real-time messaging
+- **Message History**: Persistent chat storage
+- **Optimistic Updates**: Instant message display
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## Platform Permissions
 
-## Step 3: Modify your app
+### Android
+- Camera access
+- Microphone recording
+- Network state
+- Bluetooth (for audio devices)
 
-Now that you have successfully run the app, let's make changes!
+### iOS
+- Camera usage description
+- Microphone usage description
+- Info.plist configuration
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## Development Workflow
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+1. **Setup**: Install dependencies and configure Agora
+2. **Backend**: Ensure backend endpoints are working
+3. **Testing**: Test with two devices (broadcaster + viewer)
+4. **Debugging**: Check console logs for Agora events
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## Troubleshooting
 
-## Congratulations! :tada:
+### Common Issues
 
-You've successfully run and modified your React Native App. :partying_face:
+1. **Black video screen:**
+   - Check camera/microphone permissions
+   - Verify Agora APP_ID and tokens
+   - Check network connectivity
 
-### Now what?
+2. **Chat not working:**
+   - Verify Socket.IO server is running
+   - Check backend authentication
+   - Review network requests
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+3. **Build errors:**
+   - Run `cd ios && pod install` for iOS
+   - Clean and rebuild: `npx react-native clean`
 
-# Troubleshooting
+### Debug Tips
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+- Enable Agora logging: `engine.addListener('Warning', console.warn)`
+- Check network tab for API calls
+- Verify token generation on backend
+- Test with physical devices for best results
 
-# Learn More
+## Production Checklist
 
-To learn more about React Native, take a look at the following resources:
+- [ ] Secure backend endpoints
+- [ ] Implement proper error handling
+- [ ] Add loading states and error boundaries
+- [ ] Test on multiple devices and network conditions
+- [ ] Optimize video quality settings
+- [ ] Implement proper cleanup and resource management
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+## Dependencies
+
+- `react-native-agora`: Agora SDK for streaming
+- `@react-navigation/native`: Navigation framework
+- `socket.io-client`: Real-time chat
+- `axios`: HTTP client
+- `@react-native-async-storage/async-storage`: Token storage
+
+## License
+
+This project is licensed under the MIT License.
